@@ -1,0 +1,14 @@
+
+> dcut-camera-studio@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.50 kB │ gzip:   0.33 kB
+dist/assets/index-DQEdXf6z.css    7.16 kB │ gzip:   2.37 kB
+dist/assets/index-_Ubmrk_m.js     7.72 kB │ gzip:   3.34 kB
+dist/assets/scene-D82Pa_xw.js   549.00 kB │ gzip: 145.71 kB
+✓ built in 8.44s

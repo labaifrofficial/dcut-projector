@@ -1,0 +1,9 @@
+{
+  "particles": 343,
+  "constraints": 1780,
+  "idleDrift": 0.0010703991790253723,
+  "defaultImpulseDisplacement": 0.03678878203046395,
+  "residualAfterSettling": 0.00853848100884267,
+  "frameDifference": 0,
+  "passed": true
+}

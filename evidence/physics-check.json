@@ -1,0 +1,10 @@
+{
+  "particles": 585,
+  "constraints": 3142,
+  "settledStrain": 0.03342336593027406,
+  "impulseSwing": 2.622902469130703,
+  "residualSwing": 0.0026951065481640875,
+  "dynamicStrain": 0.08141072288802942,
+  "frameDifference": 0,
+  "passed": true
+}

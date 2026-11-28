@@ -1,0 +1,32 @@
+{
+  "glbVersion": 2,
+  "bytes": 2443924,
+  "meshes": 185,
+  "triangles": 49996,
+  "frames": [
+    {
+      "name": "VideoFrame_01",
+      "project": "after-hours",
+      "uv": true,
+      "media": true
+    },
+    {
+      "name": "VideoFrame_02",
+      "project": "electric-dreams",
+      "uv": true,
+      "media": true
+    },
+    {
+      "name": "VideoFrame_03",
+      "project": "in-the-cut",
+      "uv": true,
+      "media": true
+    },
+    {
+      "name": "VideoFrame_04",
+      "project": "blue-hour",
+      "uv": true,
+      "media": true
+    }
+  ]
+}
