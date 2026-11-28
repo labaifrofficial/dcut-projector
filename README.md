@@ -2,6 +2,15 @@
 
 Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (Apple Silicon) is installed in `/Applications/Blender.app`; Homebrew also added the `blender` command. The original folder was empty. This is a separate prototype; the supplied reference website is not modified.
 
+## Shared project links
+
+- Live demo: https://dcut-projector.vercel.app/
+- Private GitHub source: https://github.com/labaifrofficial/dcut-projector
+- Vercel dashboard: https://vercel.com/honeybun-hank/dcut-projector
+- Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
+
+The Vercel project is saved in Honeybun Hank. This initial deployment was uploaded directly and claimed permanently into that workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+
 ## Open and run
 
 The current projector is authored in `src/projector.js`, with its reels in `src/reel.js`. Open `blender/dcut-camera.blend` in Blender to edit the preserved original camera model.
@@ -79,7 +88,7 @@ The generator does not modify global Blender preferences or install add-ons. No 
 
 This remains a prototype with sample content, even when hosted for sharing. Next work: approve projector art direction and branding; supply cleared client videos, credits, contact details, and final page content; check Safari/iOS and Android touch/autoplay behavior on physical devices; optimize mesh draw calls and compressed geometry/textures as needed; validate video hosting/CORS and performance; review the build-tool baseline and choose a final client domain. Current external web fonts need an internet connection (system fallbacks are provided); self-host approved fonts for deployment if desired.
 
-The static build output is `dist/`, suitable for ordinary static hosting after those checks. Deployment settings are in vercel.json; Vercel builds the main branch and publishes dist/.
+The static build output is `dist/`, suitable for ordinary static hosting after those checks. Deployment settings are in vercel.json. The initial shared site is deployed directly; automatic GitHub-to-Vercel deployments are not connected. A future Vercel Git connection can build this repository and publish dist/.
 
 The projector revision preserves the approved film physics exactly. `evidence/projector-physics-before.sha256` and `evidence/projector-physics-after.sha256` match for both the solver and deforming film surface.
 
