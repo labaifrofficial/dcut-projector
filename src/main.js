@@ -9,7 +9,7 @@ app.innerHTML=`
   <a class="wordmark" href="#/" aria-label="DCUT home">DCUT<span>®</span></a>
   <div class="scene-edition">FILMER / VIDEOGRAPHER<br><span>BEHIND THE LENS.</span></div>
   <p id="loading" role="status">Loading DCUT’s film room…</p>
-  <nav class="frame-navigation" aria-label="Explore DCUT">${panes.map((p,i)=>`<a class="frame-link ${i%2?'on-right':'on-left'}" data-frame="${i}" href="${p.href}"><span class="button-face">${p.title}</span></a>`).join('')}</nav>
+  <nav class="frame-navigation" aria-label="Explore DCUT">${panes.map((p,i)=>`<a class="frame-link ${i%2?'on-right':'on-left'}" data-frame="${i}" href="${p.href}" aria-label="${p.title}"><svg class="reel-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="reel-${i}"><circle cx="50" cy="50" r="47" fill="white"/><circle cx="50" cy="50" r="7" fill="black"/>${Array.from({length:5},(_,n)=>{const a=n*Math.PI*2/5;return `<circle cx="${50+27*Math.sin(a)}" cy="${50-27*Math.cos(a)}" r="12" fill="black"/>`;}).join('')}</mask></defs><circle cx="50" cy="50" r="47" fill="currentColor" mask="url(#reel-${i})"/></svg><span class="button-face" data-title="${p.title}">${p.title}</span></a>`).join('')}</nav>
   <div class="scene-hud"><p class="drag-hint">DRAG THE PROJECTOR TO ROTATE</p><div class="view-controls"><button id="reset" aria-label="Reset projector view">RESET</button><button id="spin" aria-label="Spin projector 360 degrees">SPIN 360°</button></div></div>
 </section></main><main id="page" hidden tabindex="-1"></main>`;
 const home=document.querySelector('#home'),page=document.querySelector('#page');
@@ -17,14 +17,16 @@ const frameLinks=[...document.querySelectorAll('[data-frame]')];
 let sceneApi;
 function placeButtons(layouts){
   const margin=innerWidth<600?12:28,gap=innerWidth<600?14:32;
-  layouts.forEach((layout,i)=>{
-    const link=frameLinks[i],face=link.querySelector('.button-face');
+  const base=innerWidth<600?Math.max(22,Math.min(32,innerWidth*.06)):Math.max(28,Math.min(67,innerWidth*.044));
+  // Measure every label including its reserved reel space, then fit all at one size.
+  frameLinks.forEach(link=>link.style.fontSize=`${base}px`);
+  const scale=Math.min(1,...layouts.map((layout,i)=>{
     const available=Math.max(1,i%2?innerWidth-margin-layout.right-gap:layout.left-gap-margin);
-    const base=innerWidth<600?Math.max(22,Math.min(32,innerWidth*.06)):Math.max(28,Math.min(67,innerWidth*.044));
-    face.style.fontSize=`${base}px`;
-    const natural=link.offsetWidth;
-    if(natural>available)face.style.fontSize=`${base*available/natural}px`;
-    const width=link.offsetWidth,height=link.offsetHeight;
+    return available/frameLinks[i].offsetWidth;
+  }));
+  frameLinks.forEach(link=>link.style.fontSize=`${base*scale}px`);
+  layouts.forEach((layout,i)=>{
+    const link=frameLinks[i],width=link.offsetWidth,height=link.offsetHeight;
     const x=i%2?layout.right+gap:layout.left-gap-width;
     link.style.left=`${Math.max(margin,Math.min(innerWidth-margin-width,x))}px`;
     link.style.top=`${Math.max(100,Math.min(innerHeight-height-80,layout.cy-height/2))}px`;
