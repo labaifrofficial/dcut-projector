@@ -24,7 +24,7 @@ export function createFilm(scene,projectCount){
   }
   const ribbon=patch('PhysicsFilm',0,1,0,1,physics.cols,physics.rows,material);
   const frames=Array.from({length:projectCount},(_,i)=>{
-    const start=(.35+i*1.45)/physics.length,end=start+1/physics.length;
+    const start=(.32+i*1.45)/physics.length,end=start+1.06/physics.length;
     const frame=patch(`VideoFrame_0${i+1}`,.09,.91,start,end,8,12,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),.012);
     frame.userData.project=i;return frame;
   });

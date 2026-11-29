@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/dcut-film-room
+- Vercel dashboard: https://vercel.com/honeybun-hank/dcut-portraits
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The current Vercel project is dcut-film-room in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is dcut-portraits in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
@@ -40,19 +40,21 @@ Blender creates geometry and materials. The website creates video textures, poin
 - Original camera export retained in `public/models/dcut-camera.glb` (approximately 2.3 MB); not loaded by the current projector viewer.
 - Four independently named, UV-mapped screen meshes: `VideoFrame_01` to `VideoFrame_04`. The current projector viewer generates its own deforming screens at runtime.
 - Unlimited horizontal drag rotation; limited vertical tilt; a full-turn spin button; reset view.
-- Four muted MP4 preview loops play continuously while the film room is visible. Hovering opens navigation; it does not control playback. Leaving the scene or hiding the tab pauses loops, and returning resumes them.
-- Touch: tap a frame to open its game menu, then choose an option. Numbered frame controls also support keyboard focus, arrow keys, and Escape.
+- Four DCUT image panes with permanent alternating navigation; four selected DCUT photographs; the other seven supplied images are in Gallery.
+- Four real links are always visible and support touch, pointer and keyboard navigation.
 - Project detail, Work, Studio, and Contact routes using hash URLs, so static hosting does not require route rewrites.
 - YouTube full-video players on project pages, keyboard links, visible focus, responsive layout, and reduced-motion handling for the spin control.
 - Four short loops from the YouTube videos provided for this revision: Fenix Darko — Fake Handshakes, Wake Up, Main Topic, and Nostalgia. Source links and clip timing are in evidence/fullscreen-media-sources.json. The earlier synthetic sample files remain as archived assets.
 
-## Full-screen film room
+## DCUT identity and persistent frame navigation
 
-The entire home page is the 3D space: no surrounding header, hero, project grid, or footer. A small brand mark and in-scene controls remain. The large blue game-menu typography follows the provided visual reference. Hover/tap a pane to reveal WATCH VIDEO / VIDEOS / ABOUT / CONTACT; menus follow the selected pane on desktop and use a persistent overlay on small screens. The first pane click cannot accidentally activate a link which has just appeared underneath the pointer.
+The portfolio is for DCUT, a filmer/videographer. The home page has one permanently visible, oversized word-only link per frame: Who's DCUT (left), Music Videos (right), Gallery (left), What's Next (right). The links track their corresponding moving frames and work with pointer, touch and keyboard navigation; hovering is no longer required.
 
-All four supplied-video previews loop continuously and independently, including while a menu is open or the projector rotates. Playback pauses only when the scene/tab is hidden. If a browser blocks muted autoplay, the Play previews control provides a user-gesture retry. Full-length films play in YouTube's native embed, with direct source links as a fallback.
+Fenix Darko is a collaborator, not the site's subject. His supplied music videos remain in the Music Videos section with secondary artist labels; no video element or Fenix imagery is loaded into the home-page panes. `panes` in `src/projects.js` defines the separate home-page images and destination links.
 
-The preview loops use the 20–30 second section of each supplied video, encoded as lightweight MP4 rather than GIF to keep four simultaneous panes efficient. The approved simulation and deformation sources are unchanged, verified by the saved SHA-256 checks.
+Eleven supplied photos are optimized as JPEG assets in public/photos. Four selected images are assigned in src/projects.js; the seven remaining photos form the separate gallery array. Optional focal values control cover cropping without stretching photographs. Buttons retain the original blue word-only treatment without boxes.
+
+Projector reels now rotate slowly, and the optical lens has a constant light source and soft light cone. The effect adds no wind, flicker or force to the film. Reduced-motion settings skip automatic reel rotation. The physics solver remains byte-for-byte unchanged. Visible pane height is 1.06 units rather than 1.00, with the same centers, reducing inter-frame bands from 0.45 to 0.39 units. This requested geometry edit changes src/film.js without changing its deformation algorithm or solver parameters.
 
 ## Traditional projector and calm physics
 

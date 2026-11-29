@@ -4,7 +4,7 @@ import {createFilm} from './film.js';
 import {createFilmLeader} from './reel.js';
 import {createProjector} from './projector.js';
 
-export async function createScene(container, projects, callbacks={}){
+export async function createScene(container, panes, callbacks={}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,.85));renderer.setClearColor(0x000000,0);
@@ -18,7 +18,7 @@ export async function createScene(container, projects, callbacks={}){
   const rim=new THREE.DirectionalLight(0x8c9db7,1.4);rim.position.set(4,2,-5);scene.add(rim);
   const pivot=new THREE.Group();scene.add(pivot);
   const model=createProjector();pivot.add(model,createFilmLeader());
-  const film=createFilm(scene,projects.length),{frames,physics}=film;
+  const film=createFilm(scene,panes.length),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
   const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(.35,1.4,.05);
   pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);
@@ -34,30 +34,30 @@ export async function createScene(container, projects, callbacks={}){
     }
   }
   let active=-1;
-  const notice=document.querySelector('#playback-notice');
-  const records=projects.map((p,i)=>{
-    const poster=new THREE.TextureLoader().load(p.poster);poster.colorSpace=THREE.SRGBColorSpace;
-    frames[i].material=new THREE.MeshBasicMaterial({map:poster,side:THREE.DoubleSide});
-    frames[i].userData.project=i;
-    const video=document.createElement('video');video.muted=true;video.defaultMuted=true;
-    video.setAttribute('muted','');video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='auto';
-    video.hidden=true;video.dataset.preview=String(i);video.src=p.video;container.append(video);
-    const texture=new THREE.VideoTexture(video);texture.colorSpace=THREE.SRGBColorSpace;
-    const record={video,texture,poster,failed:false};
-    video.addEventListener('error',()=>{record.failed=true;frames[i].material.map=poster;frames[i].material.needsUpdate=true;});
-    video.addEventListener('playing',()=>{frames[i].material.map=texture;frames[i].material.needsUpdate=true;});
-    return record;
+  panes.forEach((p,i)=>{
+    let texture;
+    if(p.image){
+      texture=new THREE.TextureLoader().load(p.image,t=>{
+        const aspect=t.image.width/t.image.height,paneAspect=(2.15*.82)/1.06;
+        if(aspect>paneAspect)t.repeat.x=paneAspect/aspect;else t.repeat.y=aspect/paneAspect;
+        const focal=p.focal||{x:.5,y:.65};
+        t.offset.set(Math.max(0,Math.min(1-t.repeat.x,focal.x-t.repeat.x/2)),Math.max(0,Math.min(1-t.repeat.y,focal.y-t.repeat.y/2)));
+        t.anisotropy=4;t.needsUpdate=true;
+      });
+    }
+    else{
+      // A neutral DCUT title card while the portrait photographs are pending.
+      const card=document.createElement('canvas');card.width=640;card.height=360;
+      const ctx=card.getContext('2d');const fill=ctx.createLinearGradient(0,0,640,360);fill.addColorStop(0,'#273b4c');fill.addColorStop(1,'#111920');
+      ctx.fillStyle=fill;ctx.fillRect(0,0,640,360);ctx.strokeStyle='#6e9bb940';ctx.strokeRect(24,24,592,312);
+      ctx.fillStyle='#a8c9df';ctx.font='900 136px Arial';ctx.textAlign='center';ctx.fillText('DCUT',320,207);
+      ctx.fillStyle='#7197b1';ctx.font='18px monospace';ctx.fillText(p.caption,320,265);texture=new THREE.CanvasTexture(card);
+    }
+    texture.colorSpace=THREE.SRGBColorSpace;
+    frames[i].material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});frames[i].userData.project=i;
   });
-  function pause(){records.forEach(r=>r.video.pause());}
-  async function resume(){
-    if(document.hidden||container.closest('[hidden]'))return;
-    const result=await Promise.allSettled(records.map(async r=>{
-      if(r.failed)throw new Error('Preview unavailable');
-      await r.video.play();
-      if(document.hidden||container.closest('[hidden]'))r.video.pause();
-    }));
-    notice.hidden=!result.some(r=>r.status==='rejected');
-  }
+  function pause(){}
+  function resume(){}
   function clearSelection(){active=-1;container.dataset.activePane='';}
   function preview(i,activation){
     if(i<0||i>=frames.length)return;
@@ -156,7 +156,9 @@ export async function createScene(container, projects, callbacks={}){
       simulationTime+=fixedStep;physics.step(fixedStep,simulationTime,{grab,collide});accumulator-=fixedStep;
     }
     film.updateGeometry();renderer.render(scene,camera);
-    if(active>=0)callbacks.onLayout?.(frameLayout(frames[active]));
+    callbacks.onLayouts?.(frames.map(frameLayout));
+    if(!reduced.matches)model.userData.animate?.(dt);
+    container.dataset.reelAngle=model.userData.reels[0].rotation.z.toFixed(4);
     // Read-only diagnostics for checking the live simulation without a test hook.
     container.dataset.filmTip=Array.from(physics.positions.slice(-3),n=>n.toFixed(3)).join(',');
     container.dataset.filmHeld=String(Boolean(grab));

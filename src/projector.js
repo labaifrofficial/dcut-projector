@@ -23,9 +23,10 @@ export function createProjector(){
   box('LowerTrim',[0,1.55,.04],[2.58,.12,1.39],trim);
   box('FilmExitSlot',[.35,1.46,.04],[2.2,.1,.3],black);
   // The two ordinary reels sit on top, linked to the housing by short arms.
+  const reels=[];
   for(const [x,y] of [[-.8,3.94],[.82,3.94]]){
     box('ReelSupport',[x,3.32,-.14],[.16,.55,.25],trim);
-    const reel=createReel();reel.scale.setScalar(.47);reel.position.set(x,y,0);projector.add(reel);
+    const reel=createReel();reel.scale.setScalar(.47);reel.position.set(x,y,0);projector.add(reel);reels.push(reel);
   }
   // Lens projects sideways from the lamp housing, a recognizable projector profile.
   box('LensMount',[1.45,2.26,0],[.24,.86,.94],black);
@@ -54,5 +55,22 @@ export function createProjector(){
   ['#e44c6d','#8175da','#54b4c4','#d3b45c'].forEach((color,i)=>{c.fillStyle=color;c.fillText('DCUT'[i],21+i*22,17);});
   const texture=new THREE.CanvasTexture(label);texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;texture.colorSpace=THREE.SRGBColorSpace;
   const plate=new THREE.Mesh(new THREE.PlaneGeometry(.95,.24),new THREE.MeshBasicMaterial({map:texture}));plate.position.set(-.43,2.04,.748);projector.add(plate);
+  // Constant projector lamp and a soft cone of light; no flicker or extra film force.
+  const lightMaterial=new THREE.MeshBasicMaterial({color:0xd8edff,toneMapped:false});
+  projector.getObjectByName('ProjectionGlass').material=lightMaterial;
+  projector.getObjectByName('OpticalCenter').material=lightMaterial;
+  const beamLength=5.5;
+  const beam=new THREE.Mesh(new THREE.ConeGeometry(1.55,beamLength,32,1,true),new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+    vertexShader:`varying float progress;varying vec3 surfaceNormal;varying vec3 viewDirection;
+      void main(){progress=1.0-uv.y;vec4 p=modelViewMatrix*vec4(position,1.0);surfaceNormal=normalMatrix*normal;viewDirection=-p.xyz;gl_Position=projectionMatrix*p;}`,
+    fragmentShader:`varying float progress;varying vec3 surfaceNormal;varying vec3 viewDirection;
+      void main(){float edge=pow(abs(dot(normalize(surfaceNormal),normalize(viewDirection))),0.8);float fade=pow(1.0-progress,1.7);gl_FragColor=vec4(0.66,0.81,1.0,0.12*edge*fade);}`
+  }));
+  beam.name='ProjectionBeam';beam.rotation.z=Math.PI/2;beam.position.set(2.32+beamLength/2,2.26,0);beam.raycast=()=>{};projector.add(beam);
+  const lamp=new THREE.SpotLight(0xcde6ff,3,9,Math.PI/12,.9,1);lamp.position.set(2.34,2.26,0);
+  lamp.target.position.set(8,2.26,0);projector.add(lamp,lamp.target);
+  projector.userData.animate=(dt)=>{reels[0].rotation.z-=dt*.14;reels[1].rotation.z-=dt*.11;};
+  projector.userData.reels=reels;
   return projector;
 }
