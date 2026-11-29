@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-export const FILM_SIGNATURE='luv leek bbabymoses and glxck were here';
+export const FILM_SIGNATURE='shhhh its a secret...';
+export const BEAM_SIGNATURE='luv leek bbabymoses and glxck were here';
 
 export async function createFilmSignature(){
   const font=new FontFace('DCUT Signature',"url('/fonts/nothing-you-could-do.ttf')");
@@ -10,7 +11,7 @@ export async function createFilmSignature(){
   ctx.translate(512,1152);ctx.rotate(-.13);
   ctx.fillStyle='#d3d8dc';ctx.strokeStyle='#d3d8dc';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  const lines=[['luv leek',160,-310,-18],['bbabymoses',130,-92,0],['and glxck',150,120,12],['were here',156,335,-8]];
+  const lines=[['shhhh',188,-235,-18],['its a',170,0,12],['secret...',170,235,-8]];
   for(const [text,size,y,x] of lines){
     ctx.font=`${size}px "DCUT Signature", cursive`;
     ctx.fillText(text,x,y,820);
@@ -23,4 +24,17 @@ export async function createFilmSignature(){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   texture.anisotropy=4;texture.name='DCUT_Backside_Signature';
   return texture;
+}
+
+// Wide lettering for the projector beam, using the same loaded ink font.
+export function createBeamSignatureTexture(){
+  const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=640;
+  const ctx=canvas.getContext('2d');ctx.translate(768,320);ctx.rotate(-.045);
+  ctx.fillStyle='#d3d8dc';ctx.strokeStyle='#d3d8dc';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='104px "DCUT Signature", cursive';ctx.fillText('luv leek bbabymoses',0,-105,1340);
+  ctx.font='110px "DCUT Signature", cursive';ctx.fillText('and glxck were here',12,70,1340);
+  ctx.globalAlpha=.7;ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-560,190);ctx.bezierCurveTo(-260,226,220,151,550,173);ctx.stroke();
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=4;
+  texture.name='Hidden_Projector_Beam_Signatures';return texture;
 }

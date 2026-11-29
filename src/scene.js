@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createFilm,withGreyBack} from './film.js';
 import {createFilmContact} from './film-contact.js';
-import {createFilmSignature,FILM_SIGNATURE} from './film-signature.js';
+import {createFilmSignature,createBeamSignatureTexture,FILM_SIGNATURE,BEAM_SIGNATURE} from './film-signature.js';
+import {createBeamSignature} from './beam-signature.js';
 import {FILM_LAYOUT as layout} from './film-layout.js';
 import {createFilmLeader} from './reel.js';
 import {createProjector} from './projector.js';
@@ -22,6 +23,8 @@ export async function createScene(container, panes, callbacks={}){
   const pivot=new THREE.Group();scene.add(pivot);
   const model=createProjector();pivot.add(model,createFilmLeader({width:layout.width,centerX:layout.centerX,startY:1.49,endY:1.4,twist:0,depth:layout.depth}));
   const signature=await createFilmSignature();container.dataset.backSignature=FILM_SIGNATURE;
+  container.dataset.beamSignature=BEAM_SIGNATURE;
+  const beamSignatures=createBeamSignature(scene,model,camera,createBeamSignatureTexture());
   const film=createFilm(scene,panes.length,signature),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
   const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(layout.centerX,1.4,layout.depth);
@@ -170,7 +173,7 @@ export async function createScene(container, panes, callbacks={}){
       }
     });
     container.dataset.photoZoom=frames.map(f=>(1+f.selection*.055).toFixed(4)).join(',');
-    film.updateGeometry();renderer.render(scene,camera);
+    film.updateGeometry();container.dataset.beamReveal=beamSignatures.update().toFixed(4);renderer.render(scene,camera);
     callbacks.onLayouts?.(frames.map(frameLayout));
     if(!reduced.matches)model.userData.animate?.(dt);
     container.dataset.reelAngle=model.userData.reels[0].rotation.z.toFixed(4);
