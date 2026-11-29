@@ -18,7 +18,13 @@ let sceneApi;
 function placeButtons(layouts){
   const margin=innerWidth<600?12:28,gap=innerWidth<600?14:32;
   layouts.forEach((layout,i)=>{
-    const link=frameLinks[i],width=link.offsetWidth,height=link.offsetHeight;
+    const link=frameLinks[i],face=link.querySelector('.button-face');
+    const available=Math.max(1,i%2?innerWidth-margin-layout.right-gap:layout.left-gap-margin);
+    const base=innerWidth<600?Math.max(22,Math.min(32,innerWidth*.06)):Math.max(28,Math.min(67,innerWidth*.044));
+    face.style.fontSize=`${base}px`;
+    const natural=link.offsetWidth;
+    if(natural>available)face.style.fontSize=`${base*available/natural}px`;
+    const width=link.offsetWidth,height=link.offsetHeight;
     const x=i%2?layout.right+gap:layout.left-gap-width;
     link.style.left=`${Math.max(margin,Math.min(innerWidth-margin-width,x))}px`;
     link.style.top=`${Math.max(100,Math.min(innerHeight-height-80,layout.cy-height/2))}px`;
