@@ -24,7 +24,7 @@ export async function createScene(container, panes, callbacks={}){
   const model=createProjector();pivot.add(model,createFilmLeader({width:layout.width,centerX:layout.centerX,startY:1.49,endY:1.4,twist:0,depth:layout.depth}));
   const signature=await createFilmSignature();container.dataset.backSignature=FILM_SIGNATURE;
   container.dataset.beamSignature=BEAM_SIGNATURE;
-  const beamSignatures=createBeamSignature(scene,model,camera,createBeamSignatureTexture());
+  const beamSignatures=createBeamSignature(scene,model,createBeamSignatureTexture());
   const film=createFilm(scene,panes.length,signature),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
   const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(layout.centerX,1.4,layout.depth);
