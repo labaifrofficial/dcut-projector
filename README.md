@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/rushing-ridge-xz21puy
+- Vercel dashboard: https://vercel.com/honeybun-hank/racing-celesta-eus5l28
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The current Vercel project is rushing-ridge-xz21puy in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is racing-celesta-eus5l28 in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
@@ -121,3 +121,7 @@ Photos and the surrounding strip now share one tessellated surface with material
 Hovering or focusing a frame link synchronizes its orange text/reel effect with a 5.5% ease-in photo zoom inside that same pane. The texture returns smoothly on deselection; reduced-motion preferences skip the tween.
 
 Photo and strip materials now render a plain grey backside using the same shader rule across every material region. Front photographs, the 5.5% selection zoom and the existing orange text/reel effects remain.
+
+## Backside signature
+
+The grey reverse carries the exact phrase "luv leek bbabymoses and glxck were here", set as a slanted handwritten ink tag with a loose flourish. src/film-signature.js draws the locally bundled Nothing You Could Do font (OFL license included in public/fonts). One shared global filmUv attribute maps the signature across all material regions; it stays readable from behind, bends with the sheet, and remains independent of front-photo zoom. Physics and interaction settings are unchanged.

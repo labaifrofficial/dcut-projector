@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createFilm,withGreyBack} from './film.js';
 import {createFilmContact} from './film-contact.js';
+import {createFilmSignature,FILM_SIGNATURE} from './film-signature.js';
 import {FILM_LAYOUT as layout} from './film-layout.js';
 import {createFilmLeader} from './reel.js';
 import {createProjector} from './projector.js';
@@ -20,7 +21,8 @@ export async function createScene(container, panes, callbacks={}){
   const rim=new THREE.DirectionalLight(0x8c9db7,1.4);rim.position.set(4,2,-5);scene.add(rim);
   const pivot=new THREE.Group();scene.add(pivot);
   const model=createProjector();pivot.add(model,createFilmLeader({width:layout.width,centerX:layout.centerX,startY:1.49,endY:1.4,twist:0,depth:layout.depth}));
-  const film=createFilm(scene,panes.length),{frames,physics}=film;
+  const signature=await createFilmSignature();container.dataset.backSignature=FILM_SIGNATURE;
+  const film=createFilm(scene,panes.length,signature),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
   const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(layout.centerX,1.4,layout.depth);
   pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);
@@ -50,7 +52,7 @@ export async function createScene(container, panes, callbacks={}){
       ctx.fillStyle='#7197b1';ctx.font='18px monospace';ctx.fillText(p.caption,320,265);texture=new THREE.CanvasTexture(card);
     }
     texture.colorSpace=THREE.SRGBColorSpace;
-    frames[i].material=withGreyBack(new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));film.ribbon.material[i+1]=frames[i].material;
+    frames[i].material=withGreyBack(new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}),signature);film.ribbon.material[i+1]=frames[i].material;
   });
   function pause(){}
   function resume(){}
