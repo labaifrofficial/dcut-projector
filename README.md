@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/dcut-projector
+- Vercel dashboard: https://vercel.com/honeybun-hank/dcut-film-room
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The Vercel project is saved in Honeybun Hank. This initial deployment was uploaded directly and claimed permanently into that workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is dcut-film-room in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
