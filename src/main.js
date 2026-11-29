@@ -30,7 +30,7 @@ function placeButtons(layouts){
     link.style.top=`${Math.max(100,Math.min(innerHeight-height-80,layout.cy-height/2))}px`;
   });
 }
-function selectFrame(i){frameLinks.forEach((a,n)=>a.classList.toggle('selected',n===i));}
+function selectFrame(i){frameLinks.forEach((a,n)=>a.classList.toggle('selected',n===i));sceneApi?.select(i);}
 frameLinks.forEach((a,i)=>{
   a.addEventListener('pointerenter',()=>selectFrame(i));a.addEventListener('focus',()=>selectFrame(i));
   a.addEventListener('pointerleave',()=>selectFrame(-1));a.addEventListener('blur',()=>selectFrame(-1));

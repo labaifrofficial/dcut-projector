@@ -7,7 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "check:physics": "node scripts/check_physics.mjs"
+    "check:physics": "node scripts/check_physics.mjs",
+    "check:film": "node scripts/check_film_surface.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"

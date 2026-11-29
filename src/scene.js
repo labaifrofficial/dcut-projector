@@ -19,21 +19,14 @@ export async function createScene(container, panes, callbacks={}){
   const rim=new THREE.DirectionalLight(0x8c9db7,1.4);rim.position.set(4,2,-5);scene.add(rim);
   const pivot=new THREE.Group();scene.add(pivot);
   const model=createProjector();pivot.add(model,createFilmLeader({width:layout.width,centerX:layout.centerX,startY:1.49,endY:1.4,twist:0,depth:layout.depth}));
-  const film=createFilm(scene,panes.length),{frames,physics}=film;
+  const film=createFilm(pivot,panes.length),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
   const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(layout.centerX,1.4,layout.depth);
   pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);
-  anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();
-  // Coarse reel collision volume in the roller's rotating local coordinates.
-  const collisionPoint=new THREE.Vector3();
-  function collide(p,i){
-    collisionPoint.fromArray(p,i).applyMatrix4(inversePivot);
-    const dx=collisionPoint.x-.35,dy=collisionPoint.y-3.35,r=Math.hypot(dx,dy);
-    if(r<1.32&&Math.abs(collisionPoint.z)<1.1&&r>1e-8){
-      collisionPoint.x=.35+dx/r*1.33;collisionPoint.y=3.35+dy/r*1.33;
-      collisionPoint.applyMatrix4(pivot.matrixWorld).toArray(p,i);
-    }
-  }
+  // Solve cloth in projector coordinates. Turning the viewer cannot twist its
+  // pinned edge away from the housing or wrap it through the projector.
+  anchor.copy(attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();
+  inversePivot.copy(pivot.matrixWorld).invert();
   let active=-1;
   panes.forEach((p,i)=>{
     let texture;
@@ -44,7 +37,7 @@ export async function createScene(container, panes, callbacks={}){
         t.repeat.multiplyScalar(1/(p.zoom||1));
         const focal=p.focal||{x:.5,y:.65};
         t.offset.set(Math.max(0,Math.min(1-t.repeat.x,focal.x-t.repeat.x/2)),Math.max(0,Math.min(1-t.repeat.y,focal.y-t.repeat.y/2)));
-        t.anisotropy=4;t.needsUpdate=true;
+        t.anisotropy=4;t.userData.baseRepeat=t.repeat.clone();t.userData.baseOffset=t.offset.clone();t.needsUpdate=true;
       });
     }
     else{
@@ -56,7 +49,7 @@ export async function createScene(container, panes, callbacks={}){
       ctx.fillStyle='#7197b1';ctx.font='18px monospace';ctx.fillText(p.caption,320,265);texture=new THREE.CanvasTexture(card);
     }
     texture.colorSpace=THREE.SRGBColorSpace;
-    frames[i].material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});frames[i].userData.project=i;
+    frames[i].material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});film.ribbon.material[i+1]=frames[i].material;
   });
   function pause(){}
   function resume(){}
@@ -67,9 +60,12 @@ export async function createScene(container, panes, callbacks={}){
   }
   const projected=new THREE.Vector3();
   function frameLayout(frame){
-    const p=frame.geometry.attributes.position;
-    const ids=[0,8,108,116],x=[],y=[];
-    for(const i of ids){projected.fromBufferAttribute(p,i).project(camera);x.push((projected.x+1)*container.clientWidth/2);y.push((1-projected.y)*container.clientHeight/2);}
+    const x=[],y=[];
+    for(const [u,v] of [[frame.u0,frame.v0],[frame.u1,frame.v0],[frame.u0,frame.v1],[frame.u1,frame.v1]]){
+      const point=[0,0,0];physics.sample(u,v,point);
+      projected.fromArray(point).applyMatrix4(pivot.matrixWorld).project(camera);
+      x.push((projected.x+1)*container.clientWidth/2);y.push((1-projected.y)*container.clientHeight/2);
+    }
     return {cx:(Math.min(...x)+Math.max(...x))/2,cy:(Math.min(...y)+Math.max(...y))/2,right:Math.max(...x),left:Math.min(...x),top:Math.min(...y),bottom:Math.max(...y)};
   }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -80,8 +76,9 @@ export async function createScene(container, panes, callbacks={}){
   }
   function pick(e){
     cast(e);
-    const hit=ray.intersectObjects([...frames,film.ribbon,model],true)[0];
-    return hit&&(hit.object===film.ribbon||Number.isInteger(hit.object.userData.project))?hit:undefined;
+    const hit=ray.intersectObjects([film.ribbon,model],true)[0];
+    if(!hit||hit.object!==film.ribbon)return undefined;
+    hit.project=hit.face.materialIndex>0?hit.face.materialIndex-1:undefined;return hit;
   }
   container.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
@@ -89,11 +86,11 @@ export async function createScene(container, panes, callbacks={}){
     const hit=pick(e);
     down={x:e.clientX,y:e.clientY,yaw:targetYaw,pitch:targetPitch,hit};moved=false;dragging=true;spinEnd=null;
     if(hit){
-      const index=physics.nearest(hit.point);
-      if(index>=0){
+      const index=physics.nearest(hit.point.clone().applyMatrix4(inversePivot));
+      if(index>=(physics.cols+1)*8){
         const i=index*3;
         grabPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),hit.point);
-        grabOffset.set(physics.positions[i],physics.positions[i+1],physics.positions[i+2]).sub(hit.point);
+        grabOffset.set(physics.positions[i],physics.positions[i+1],physics.positions[i+2]).applyMatrix4(pivot.matrixWorld).sub(hit.point);
         down.grabIndex=index;down.grabOrigin=new THREE.Vector3().fromArray(physics.positions,i);
       }
     }
@@ -107,11 +104,8 @@ export async function createScene(container, panes, callbacks={}){
         if(down.grabIndex!==undefined){
           cast(e);
           if(ray.ray.intersectPlane(grabPlane,grabPoint)){
-            grabPoint.add(grabOffset);
-            grabPoint.sub(down.grabOrigin).clampLength(0,.4).add(down.grabOrigin);
-            // Limit pulls to the ribbon's available length, avoiding unbounded forces.
-            const pin=new THREE.Vector3().fromArray(physics.anchors,Math.floor(physics.cols/2)*3);
-            grabPoint.sub(pin).clampLength(0,physics.length*.96).add(pin);
+            grabPoint.add(grabOffset).applyMatrix4(inversePivot);
+            grabPoint.sub(down.grabOrigin).clampLength(0,.18).add(down.grabOrigin);
             grab={index:down.grabIndex,point:grabPoint.toArray()};
           }
         }else{
@@ -121,14 +115,14 @@ export async function createScene(container, panes, callbacks={}){
       container.style.cursor=moved?'grabbing':'grab';return;
     }
     if(e.pointerType==='touch')return;
-    const hit=pick(e),i=hit?.object.userData.project;
+    const hit=pick(e),i=hit?.project;
     container.style.cursor=i===undefined?'grab':'pointer';
     if(i===undefined)callbacks.onLeave?.();else preview(i,{hover:true,x:e.clientX,y:e.clientY});
   });
   function release(){grab=null;down=null;dragging=false;container.style.cursor='grab';}
   container.addEventListener('pointerup',e=>{
     if(!down)return;
-    if(!moved){const i=pick(e)?.object.userData.project;if(i!==undefined)preview(i,{hover:false});}
+    if(!moved){const i=pick(e)?.project;if(i!==undefined)preview(i,{hover:false});}
     release();
   });
   container.addEventListener('pointercancel',()=>{release();callbacks.onLeave?.();});
@@ -150,13 +144,24 @@ export async function createScene(container, panes, callbacks={}){
     if(document.hidden||container.closest('[hidden]')){last=now;accumulator=0;return;}
     const dt=Math.min((now-last)/1000,.05)||.016;last=now;
     if(spinEnd){const t=Math.min((now-spinEnd.start)/spinEnd.duration,1);targetYaw=spinEnd.from+Math.PI*2*(t*t*(3-2*t));if(t===1)spinEnd=null;}
-    const blend=1-Math.exp(-dt*10);yaw+=(targetYaw-yaw)*blend;pitch+=(targetPitch-pitch)*blend;
+    const blend=1-Math.exp(-dt*10);yaw+=THREE.MathUtils.clamp((targetYaw-yaw)*blend,-dt*1.2,dt*1.2);pitch+=THREE.MathUtils.clamp((targetPitch-pitch)*blend,-dt*.3,dt*.3);
     pivot.rotation.set(pitch,yaw,0);pivot.updateMatrixWorld(true);
-    anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);inversePivot.copy(pivot.matrixWorld).invert();
+    inversePivot.copy(pivot.matrixWorld).invert();
     accumulator+=dt;
     while(accumulator>=fixedStep){
-      simulationTime+=fixedStep;physics.step(fixedStep,simulationTime,{grab,collide});accumulator-=fixedStep;
+      simulationTime+=fixedStep;physics.step(fixedStep,simulationTime,{grab});accumulator-=fixedStep;
     }
+    frames.forEach((frame,i)=>{
+      const goal=active===i?1:0;
+      frame.selection=reduced.matches?goal:frame.selection+(goal-frame.selection)*(1-Math.exp(-dt*16));
+      const texture=frame.material.map,base=texture?.userData.baseRepeat,offset=texture?.userData.baseOffset;
+      if(base&&offset){
+        texture.repeat.copy(base).multiplyScalar(1/(1+frame.selection*.055));
+        texture.offset.copy(offset);
+        texture.offset.x+=(base.x-texture.repeat.x)/2;texture.offset.y+=(base.y-texture.repeat.y)/2;
+      }
+    });
+    container.dataset.photoZoom=frames.map(f=>(1+f.selection*.055).toFixed(4)).join(',');
     film.updateGeometry();renderer.render(scene,camera);
     callbacks.onLayouts?.(frames.map(frameLayout));
     if(!reduced.matches)model.userData.animate?.(dt);
@@ -166,5 +171,5 @@ export async function createScene(container, panes, callbacks={}){
     container.dataset.filmHeld=String(Boolean(grab));
   });
   document.querySelector('#loading').hidden=true;
-  return {preview,pause,resume,clearSelection,resize,spin(){clearSelection();if(reduced.matches){targetYaw+=Math.PI*2;yaw=targetYaw;}else spinEnd={from:targetYaw,start:performance.now(),duration:3800};},reset(){clearSelection();spinEnd=null;targetYaw=yaw=-.35;targetPitch=pitch=.07;release();pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();}};
+  return {select(i){active=Number.isInteger(i)&&i>=0&&i<frames.length?i:-1;container.dataset.activePane=active<0?'':String(active);},preview,pause,resume,clearSelection,resize,spin(){clearSelection();if(reduced.matches){targetYaw+=Math.PI*2;yaw=targetYaw;}else spinEnd={from:targetYaw,start:performance.now(),duration:3800};},reset(){clearSelection();spinEnd=null;targetYaw=yaw=-.35;targetPitch=pitch=.07;release();pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);anchor.copy(attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();}};
 }

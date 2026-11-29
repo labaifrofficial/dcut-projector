@@ -1,0 +1,5 @@
+
+> dcut-camera-studio@0.1.0 check:film
+> node scripts/check_film_surface.mjs
+
+{"passed":true,"sharedBorderSamples":144,"maxSeamGap":0,"minTriangleArea":0.0006176563699343102,"stressSteps":1200}
