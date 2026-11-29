@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createReel} from './reel.js';
 
-// Retro desktop cinema projector. The film solver and attachment stay unchanged.
+// Retro desktop cinema projector with a centered film exit.
 export function createProjector(){
   const projector=new THREE.Group();projector.name='DCUT_FilmProjector';
   const shell=new THREE.MeshStandardMaterial({color:0x42484e,metalness:.3,roughness:.85,flatShading:true});
@@ -21,7 +21,7 @@ export function createProjector(){
   body.name='ProjectorHousing';body.position.set(0,2.35,-.65);projector.add(body);
   box('FrontAccessPanel',[-.12,2.38,.68],[2.3,1.35,.09],shell);
   box('LowerTrim',[0,1.55,.04],[2.58,.12,1.39],trim);
-  box('FilmExitSlot',[.35,1.46,.04],[2.2,.1,.3],black);
+  box('FilmExitSlot',[0,1.46,.74],[2.85,.1,.12],black);
   // The two ordinary reels sit on top, linked to the housing by short arms.
   const reels=[];
   for(const [x,y] of [[-.8,3.94],[.82,3.94]]){

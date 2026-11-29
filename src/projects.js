@@ -10,10 +10,10 @@ export const contactEmail = null;
 
 // Four selected portraits; the remaining supplied photographs form the gallery.
 export const panes = [
-  {title:"Who's DCUT",href:'#/studio',image:'/photos/dcut-07.jpg',focal:{x:.5,y:.65},caption:'THE FILMMAKER'},
-  {title:'Music Videos',href:'#/work',image:'/photos/dcut-05.jpg',focal:{x:.76,y:.57},caption:'BEHIND THE LENS'},
-  {title:'Gallery',href:'#/gallery',image:'/photos/dcut-09.jpg',focal:{x:.54,y:.56},caption:'IN FOCUS'},
-  {title:"What's Next",href:'#/next',image:'/photos/dcut-04.jpg',focal:{x:.29,y:.58},caption:'THE NEXT FRAME'},
+  {title:"Who's DCUT",href:'#/studio',image:'/photos/dcut-07.jpg',zoom:1.1,focal:{x:.5,y:.65},caption:'THE FILMMAKER'},
+  {title:'Music Videos',href:'#/work',image:'/photos/dcut-05.jpg',zoom:1.4,focal:{x:.76,y:.57},caption:'BEHIND THE LENS'},
+  {title:'Gallery',href:'#/gallery',image:'/photos/dcut-09.jpg',zoom:1.15,focal:{x:.54,y:.56},caption:'IN FOCUS'},
+  {title:"What's Next",href:'#/next',image:'/photos/dcut-04.jpg',zoom:1.5,focal:{x:.29,y:.58},caption:'THE NEXT FRAME'},
 ];
 export const gallery = [
   {image:'/photos/dcut-01.jpg',alt:'DCUT seated in a recording studio'},

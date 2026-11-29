@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createFilm} from './film.js';
+import {FILM_LAYOUT as layout} from './film-layout.js';
 import {createFilmLeader} from './reel.js';
 import {createProjector} from './projector.js';
 
 export async function createScene(container, panes, callbacks={}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,.85));renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setClearColor(0x000000,0);
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   container.append(renderer.domElement);
   const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(34,1,.1,100);
@@ -17,10 +18,10 @@ export async function createScene(container, panes, callbacks={}){
   const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-4,7,8);scene.add(key);
   const rim=new THREE.DirectionalLight(0x8c9db7,1.4);rim.position.set(4,2,-5);scene.add(rim);
   const pivot=new THREE.Group();scene.add(pivot);
-  const model=createProjector();pivot.add(model,createFilmLeader());
+  const model=createProjector();pivot.add(model,createFilmLeader({width:layout.width,centerX:layout.centerX,startY:1.49,endY:1.4,twist:0,depth:layout.depth}));
   const film=createFilm(scene,panes.length),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
-  const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(.35,1.4,.05);
+  const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(layout.centerX,1.4,layout.depth);
   pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);
   anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();
   // Coarse reel collision volume in the roller's rotating local coordinates.
@@ -38,8 +39,9 @@ export async function createScene(container, panes, callbacks={}){
     let texture;
     if(p.image){
       texture=new THREE.TextureLoader().load(p.image,t=>{
-        const aspect=t.image.width/t.image.height,paneAspect=(2.15*.82)/1.06;
+        const aspect=t.image.width/t.image.height,paneAspect=(layout.width*(1-2*layout.frameInset))/layout.frameHeight;
         if(aspect>paneAspect)t.repeat.x=paneAspect/aspect;else t.repeat.y=aspect/paneAspect;
+        t.repeat.multiplyScalar(1/(p.zoom||1));
         const focal=p.focal||{x:.5,y:.65};
         t.offset.set(Math.max(0,Math.min(1-t.repeat.x,focal.x-t.repeat.x/2)),Math.max(0,Math.min(1-t.repeat.y,focal.y-t.repeat.y/2)));
         t.anisotropy=4;t.needsUpdate=true;

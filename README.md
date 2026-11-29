@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/rushing-krypton-w862cs2
+- Vercel dashboard: https://vercel.com/honeybun-hank/rapid-alder-m8q8dqd
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The current Vercel project is rushing-krypton-w862cs2 in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is rapid-alder-m8q8dqd in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
@@ -54,7 +54,7 @@ Fenix Darko is a collaborator, not the site's subject. His supplied music videos
 
 Eleven supplied photos are optimized as JPEG assets in public/photos. Four selected images are assigned in src/projects.js; the seven remaining photos form the separate gallery array. Optional focal values control cover cropping without stretching photographs. Buttons retain the original blue word-only treatment without boxes.
 
-Projector reels now rotate slowly, and the optical lens has a constant light source and soft light cone. The effect adds no wind, flicker or force to the film. Reduced-motion settings skip automatic reel rotation. The physics solver remains byte-for-byte unchanged. Visible pane height is 1.06 units rather than 1.00, with the same centers, reducing inter-frame bands from 0.45 to 0.39 units. This requested geometry edit changes src/film.js without changing its deformation algorithm or solver parameters.
+Projector reels now rotate slowly, and the optical lens has a constant light source and soft light cone. The effect adds no wind, flicker or force to the film. Reduced-motion settings skip automatic reel rotation. The physics solver remains byte-for-byte unchanged. Visible panes now measure 2.464 by 1.4 units, with thin .1-unit inter-frame bands. The new width and front-facing attachment configure the existing solver without changing its deformation algorithm, damping or forces.
 
 ## Traditional projector and calm physics
 
@@ -109,3 +109,7 @@ The GitHub repository is public, so anyone can view, clone, or fork it. To let a
 Create a branch for changes, run `npm ci`, `npm run dev`, `npm run build`, and `npm run check:physics`, then open a pull request. Keep the approved film behavior in `src/ribbon-physics.js` and `src/film.js` unchanged unless a physics change is requested.
 
 Vercel settings: framework Vite, install `npm ci`, build `npm run build`, output `dist`, Node 22. No environment variables are needed. The repository uses hash routes, so no rewrite rules are required. GitHub access and Vercel team membership are separate; a GitHub collaborator can work locally without a paid Vercel team seat.
+
+## Larger portrait film
+
+Shared geometry lives in src/film-layout.js. The ribbon is 2.8 units wide, centered at x=0 with its exit on the front face at z=.74. Photos fill 88% of the width and are 1.4 units tall; the 1.5-unit pitch leaves a .1-unit divider. This increases photo area by about 85% relative to the prior panes. Individual cover crops zoom toward DCUT, and the renderer pixel ratio cap is 1.25 for clearer photographs. The existing physics solver, damping and forces are unchanged; only the configured ribbon width and attachment placement changed.

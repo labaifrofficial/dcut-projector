@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {RibbonPhysics} from './ribbon-physics.js';
+import {FILM_LAYOUT as layout} from './film-layout.js';
 
 export function createFilm(scene,projectCount){
-  const physics=new RibbonPhysics();
+  const physics=new RibbonPhysics({width:layout.width,length:layout.length});
   const pattern=document.createElement('canvas');pattern.width=256;pattern.height=64;
   const ctx=pattern.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,256,64);
   ctx.fillStyle='black';ctx.fillRect(11,13,13,34);ctx.fillRect(232,13,13,34);
@@ -24,8 +25,8 @@ export function createFilm(scene,projectCount){
   }
   const ribbon=patch('PhysicsFilm',0,1,0,1,physics.cols,physics.rows,material);
   const frames=Array.from({length:projectCount},(_,i)=>{
-    const start=(.32+i*1.45)/physics.length,end=start+1.06/physics.length;
-    const frame=patch(`VideoFrame_0${i+1}`,.09,.91,start,end,8,12,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),.012);
+    const start=(layout.frameTop+i*layout.framePitch)/physics.length,end=start+layout.frameHeight/physics.length;
+    const frame=patch(`VideoFrame_0${i+1}`,layout.frameInset,1-layout.frameInset,start,end,8,12,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),.012);
     frame.userData.project=i;return frame;
   });
   function updateGeometry(){

@@ -46,15 +46,15 @@ export function createReel(){
   return reel;
 }
 
-export function createFilmLeader(){
+export function createFilmLeader({width=2.15,centerX=.35,startY=2.1,endY=1.4,twist=Math.PI/2,depth=0}={}){
   // The wound film leaves the bottom of the spool edge-on and makes a short
   // quarter twist into the vertical, front-facing portfolio ribbon below.
   const rows=24,cols=8,positions=[],indices=[],uv=[];
   for(let r=0;r<=rows;r++){
-    const t=r/rows,a=t*Math.PI/2;
+    const t=r/rows,a=Math.PI/2-twist+t*twist;
     for(let c=0;c<=cols;c++){
-      const w=(c/cols-.5)*2.15;
-      positions.push(.35+w*Math.sin(a),2.1-.7*t,w*Math.cos(a));uv.push(c/cols,1-t);
+      const w=(c/cols-.5)*width;
+      positions.push(centerX+w*Math.sin(a),startY+(endY-startY)*t,depth+w*Math.cos(a));uv.push(c/cols,1-t);
       if(r<rows&&c<cols){const i=r*(cols+1)+c;indices.push(i,i+cols+1,i+1,i+1,i+cols+1,i+cols+2);}
     }
   }
