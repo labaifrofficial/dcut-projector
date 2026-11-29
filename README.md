@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/turbo-bamboo-41lgwps
+- Vercel dashboard: https://vercel.com/honeybun-hank/rushing-krypton-w862cs2
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The current Vercel project is turbo-bamboo-41lgwps in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is rushing-krypton-w862cs2 in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
@@ -64,7 +64,7 @@ The original camera `.blend` and GLB remain intact as earlier artwork, but the c
 
 `src/ribbon-physics.js` simulates the hanging film with 343 particles, stretch/shear/bend constraints, gravity, and strong damping at fixed 120 Hz steps. There is **no wind or other ambient forcing**, and the Wind/Wave controls have been removed. The film rests at idle. Direct pulls are limited to 0.4 world units, rotation is slower, and motion settles promptly. Approximate reel collision is included; full cloth self-collision is not.
 
-Drag the projector/background to rotate. A small film pull produces restrained movement. Hover or tap a frame to open the menu. Choose WATCH VIDEO to open that film, or VIDEOS / ABOUT / CONTACT for navigation. Reset restores the pose, and Spin gives one slow full turn. Reduced-motion preferences skip the animated spin.
+Drag the projector/background to rotate. A small film pull produces restrained movement. Four permanent word-only links navigate to Who’s DCUT, Music Videos, Gallery and What’s Next. Reset/Spin controls, the drag hint and top-right descriptive text were removed at the user’s request.
 
 `src/film.js` generates subdivided film/video surfaces from the same particles. Previews deform with the ribbon; raycasting follows the updated geometry. Video and project data remain in `src/projects.js`.
 

@@ -7,10 +7,8 @@ app.innerHTML=`
   <div id="scene" role="img" aria-label="Retro projector with slowly turning reels, a glowing lens, and four DCUT portrait frames"></div>
   <div class="scanlines" aria-hidden="true"></div>
   <a class="wordmark" href="#/" aria-label="DCUT home">DCUT<span>®</span></a>
-  <div class="scene-edition">FILMER / VIDEOGRAPHER<br><span>BEHIND THE LENS.</span></div>
   <p id="loading" role="status">Loading DCUT’s film room…</p>
   <nav class="frame-navigation" aria-label="Explore DCUT">${panes.map((p,i)=>`<a class="frame-link ${i%2?'on-right':'on-left'}" data-frame="${i}" href="${p.href}" aria-label="${p.title}"><svg class="reel-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><mask id="reel-${i}"><circle cx="50" cy="50" r="47" fill="white"/><circle cx="50" cy="50" r="7" fill="black"/>${Array.from({length:5},(_,n)=>{const a=n*Math.PI*2/5;return `<circle cx="${50+27*Math.sin(a)}" cy="${50-27*Math.cos(a)}" r="12" fill="black"/>`;}).join('')}</mask></defs><circle cx="50" cy="50" r="47" fill="currentColor" mask="url(#reel-${i})"/></svg><span class="button-face" data-title="${p.title}">${p.title}</span></a>`).join('')}</nav>
-  <div class="scene-hud"><p class="drag-hint">DRAG THE PROJECTOR TO ROTATE</p><div class="view-controls"><button id="reset" aria-label="Reset projector view">RESET</button><button id="spin" aria-label="Spin projector 360 degrees">SPIN 360°</button></div></div>
 </section></main><main id="page" hidden tabindex="-1"></main>`;
 const home=document.querySelector('#home'),page=document.querySelector('#page');
 const frameLinks=[...document.querySelectorAll('[data-frame]')];
@@ -54,8 +52,7 @@ function route(){
 window.addEventListener('hashchange',route);route();
 import('./scene.js').then(async({createScene})=>{
   sceneApi=await createScene(document.querySelector('#scene'),panes,{onSelect:selectFrame,onLeave:()=>selectFrame(-1),onLayouts:placeButtons,onMotionStart:()=>selectFrame(-1)});
-  document.querySelector('#spin').onclick=()=>sceneApi.spin();document.querySelector('#reset').onclick=()=>sceneApi.reset();route();
+  route();
 }).catch(error=>{
   console.error(error);document.querySelector('#loading').innerHTML='The 3D view is unavailable. <a href="#/studio">Meet DCUT</a>.';
-  document.querySelectorAll('.view-controls button').forEach(b=>b.disabled=true);
 });
