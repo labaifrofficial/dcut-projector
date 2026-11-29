@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 export const FILM_SIGNATURE='shhhh its a secret...';
-export const BEAM_SIGNATURE='luv leek bbabymoses and glxck were here';
+export const BEAM_SIGNATURE='luv leek, bbabymoses and glxck were here';
 
 export async function createFilmSignature(){
   const font=new FontFace('DCUT Signature',"url('/fonts/nothing-you-could-do.ttf')");
@@ -31,7 +31,7 @@ export function createBeamSignatureTexture(){
   const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=640;
   const ctx=canvas.getContext('2d');ctx.translate(768,320);ctx.rotate(-.045);
   ctx.fillStyle='#d3d8dc';ctx.strokeStyle='#d3d8dc';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='104px "DCUT Signature", cursive';ctx.fillText('luv leek bbabymoses',0,-105,1340);
+  ctx.font='104px "DCUT Signature", cursive';ctx.fillText('luv leek, bbabymoses',0,-105,1340);
   ctx.font='110px "DCUT Signature", cursive';ctx.fillText('and glxck were here',12,70,1340);
   ctx.globalAlpha=.7;ctx.lineWidth=4;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(-560,190);ctx.bezierCurveTo(-260,226,220,151,550,173);ctx.stroke();

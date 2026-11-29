@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/nimble-gorge-ik8vgye
+- Vercel dashboard: https://vercel.com/honeybun-hank/turbo-banyan-2f3ufop
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The current Vercel project is nimble-gorge-ik8vgye in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is turbo-banyan-2f3ufop in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
@@ -124,4 +124,4 @@ Photo and strip materials now render a plain grey backside using the same shader
 
 ## Hidden beam signatures and film-back message
 
-The grey reverse carries the exact message "shhhh its a secret..." in the locally bundled Nothing You Could Do handwriting with a loose underline. The original phrase "luv leek bbabymoses and glxck were here" now appears only inside the projector's light cone when it points to screen-left. Lettering is fixed on the wall in world space. A per-fragment light-cone mask reveals only the portions the moving beam actually illuminates; the writing never translates or rotates with the projector. Both textures use the same bundled handwriting font. The film-back message uses global film UVs so it bends continuously with the sheet and stays independent of front-photo zoom. Physics, contact, selection zoom and navigation settings are unchanged.
+The grey reverse carries the exact message "shhhh its a secret..." in the locally bundled Nothing You Could Do handwriting with a loose underline. The original phrase "luv leek, bbabymoses and glxck were here" now appears only inside the projector's light cone when it points to screen-left. Lettering is fixed on the wall in world space. A per-fragment light-cone mask reveals only the portions the moving beam actually illuminates; the writing never translates or rotates with the projector. Both textures use the same bundled handwriting font. The film-back message uses global film UVs so it bends continuously with the sheet and stays independent of front-photo zoom. Physics, contact, selection zoom and navigation settings are unchanged.
