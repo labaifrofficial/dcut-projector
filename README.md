@@ -5,7 +5,7 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 ## Shared project links
 
 - Live demo: https://dcut-projector.vercel.app/
-- Private GitHub source: https://github.com/labaifrofficial/dcut-projector
+- Public GitHub source: https://github.com/labaifrofficial/dcut-projector
 - Vercel dashboard: https://vercel.com/honeybun-hank/dcut-projector
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
@@ -94,7 +94,7 @@ The projector revision preserves the approved film physics exactly. `evidence/pr
 
 ## Working with a friend
 
-The GitHub repository is private. The owner must add the friend as a collaborator under repository Settings → Collaborators, and the friend must accept the invitation before cloning. No account credentials or environment secrets are required to run this prototype.
+The GitHub repository is public, so anyone can view, clone, or fork it. To let a friend push changes directly to this repository, add them as a collaborator under repository Settings → Collaborators. No account credentials or environment secrets are required to run this prototype.
 
 Create a branch for changes, run `npm ci`, `npm run dev`, `npm run build`, and `npm run check:physics`, then open a pull request. Keep the approved film behavior in `src/ribbon-physics.js` and `src/film.js` unchanged unless a physics change is requested.
 
