@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {createFilm} from './film.js';
+import {createFilm,withGreyBack} from './film.js';
+import {createFilmContact} from './film-contact.js';
 import {FILM_LAYOUT as layout} from './film-layout.js';
 import {createFilmLeader} from './reel.js';
 import {createProjector} from './projector.js';
@@ -19,14 +20,14 @@ export async function createScene(container, panes, callbacks={}){
   const rim=new THREE.DirectionalLight(0x8c9db7,1.4);rim.position.set(4,2,-5);scene.add(rim);
   const pivot=new THREE.Group();scene.add(pivot);
   const model=createProjector();pivot.add(model,createFilmLeader({width:layout.width,centerX:layout.centerX,startY:1.49,endY:1.4,twist:0,depth:layout.depth}));
-  const film=createFilm(pivot,panes.length),{frames,physics}=film;
+  const film=createFilm(scene,panes.length),{frames,physics}=film;
   const inversePivot=new THREE.Matrix4();
   const anchor=new THREE.Matrix4(),attachment=new THREE.Matrix4().makeTranslation(layout.centerX,1.4,layout.depth);
   pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);
-  // Solve cloth in projector coordinates. Turning the viewer cannot twist its
-  // pinned edge away from the housing or wrap it through the projector.
-  anchor.copy(attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();
+  // World-space particles retain their inertia as the projector turns.
+  anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();
   inversePivot.copy(pivot.matrixWorld).invert();
+  const collide=createFilmContact(physics,inversePivot);
   let active=-1;
   panes.forEach((p,i)=>{
     let texture;
@@ -49,7 +50,7 @@ export async function createScene(container, panes, callbacks={}){
       ctx.fillStyle='#7197b1';ctx.font='18px monospace';ctx.fillText(p.caption,320,265);texture=new THREE.CanvasTexture(card);
     }
     texture.colorSpace=THREE.SRGBColorSpace;
-    frames[i].material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});film.ribbon.material[i+1]=frames[i].material;
+    frames[i].material=withGreyBack(new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));film.ribbon.material[i+1]=frames[i].material;
   });
   function pause(){}
   function resume(){}
@@ -63,7 +64,7 @@ export async function createScene(container, panes, callbacks={}){
     const x=[],y=[];
     for(const [u,v] of [[frame.u0,frame.v0],[frame.u1,frame.v0],[frame.u0,frame.v1],[frame.u1,frame.v1]]){
       const point=[0,0,0];physics.sample(u,v,point);
-      projected.fromArray(point).applyMatrix4(pivot.matrixWorld).project(camera);
+      projected.fromArray(point).project(camera);
       x.push((projected.x+1)*container.clientWidth/2);y.push((1-projected.y)*container.clientHeight/2);
     }
     return {cx:(Math.min(...x)+Math.max(...x))/2,cy:(Math.min(...y)+Math.max(...y))/2,right:Math.max(...x),left:Math.min(...x),top:Math.min(...y),bottom:Math.max(...y)};
@@ -86,11 +87,11 @@ export async function createScene(container, panes, callbacks={}){
     const hit=pick(e);
     down={x:e.clientX,y:e.clientY,yaw:targetYaw,pitch:targetPitch,hit};moved=false;dragging=true;spinEnd=null;
     if(hit){
-      const index=physics.nearest(hit.point.clone().applyMatrix4(inversePivot));
-      if(index>=(physics.cols+1)*8){
+      const index=physics.nearest(hit.point);
+      if(index>=physics.anchors.length/3){
         const i=index*3;
         grabPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),hit.point);
-        grabOffset.set(physics.positions[i],physics.positions[i+1],physics.positions[i+2]).applyMatrix4(pivot.matrixWorld).sub(hit.point);
+        grabOffset.set(physics.positions[i],physics.positions[i+1],physics.positions[i+2]).sub(hit.point);
         down.grabIndex=index;down.grabOrigin=new THREE.Vector3().fromArray(physics.positions,i);
       }
     }
@@ -104,8 +105,8 @@ export async function createScene(container, panes, callbacks={}){
         if(down.grabIndex!==undefined){
           cast(e);
           if(ray.ray.intersectPlane(grabPlane,grabPoint)){
-            grabPoint.add(grabOffset).applyMatrix4(inversePivot);
-            grabPoint.sub(down.grabOrigin).clampLength(0,.18).add(down.grabOrigin);
+            grabPoint.add(grabOffset);
+            grabPoint.sub(down.grabOrigin).clampLength(0,.4).add(down.grabOrigin);
             grab={index:down.grabIndex,point:grabPoint.toArray()};
           }
         }else{
@@ -144,12 +145,17 @@ export async function createScene(container, panes, callbacks={}){
     if(document.hidden||container.closest('[hidden]')){last=now;accumulator=0;return;}
     const dt=Math.min((now-last)/1000,.05)||.016;last=now;
     if(spinEnd){const t=Math.min((now-spinEnd.start)/spinEnd.duration,1);targetYaw=spinEnd.from+Math.PI*2*(t*t*(3-2*t));if(t===1)spinEnd=null;}
-    const blend=1-Math.exp(-dt*10);yaw+=THREE.MathUtils.clamp((targetYaw-yaw)*blend,-dt*1.2,dt*1.2);pitch+=THREE.MathUtils.clamp((targetPitch-pitch)*blend,-dt*.3,dt*.3);
-    pivot.rotation.set(pitch,yaw,0);pivot.updateMatrixWorld(true);
-    inversePivot.copy(pivot.matrixWorld).invert();
     accumulator+=dt;
     while(accumulator>=fixedStep){
-      simulationTime+=fixedStep;physics.step(fixedStep,simulationTime,{grab});accumulator-=fixedStep;
+      // Move the pins at the solver's 120 Hz rather than jumping a whole
+      // display frame. This preserves the loose motion without harsh jerks.
+      const blend=1-Math.exp(-fixedStep*10);
+      yaw+=THREE.MathUtils.clamp((targetYaw-yaw)*blend,-fixedStep*4,fixedStep*4);
+      pitch+=THREE.MathUtils.clamp((targetPitch-pitch)*blend,-fixedStep,fixedStep);
+      pivot.rotation.set(pitch,yaw,0);pivot.updateMatrixWorld(true);
+      inversePivot.copy(pivot.matrixWorld).invert();
+      anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);
+      simulationTime+=fixedStep;physics.step(fixedStep,simulationTime,{grab,collide});accumulator-=fixedStep;
     }
     frames.forEach((frame,i)=>{
       const goal=active===i?1:0;
@@ -171,5 +177,5 @@ export async function createScene(container, panes, callbacks={}){
     container.dataset.filmHeld=String(Boolean(grab));
   });
   document.querySelector('#loading').hidden=true;
-  return {select(i){active=Number.isInteger(i)&&i>=0&&i<frames.length?i:-1;container.dataset.activePane=active<0?'':String(active);},preview,pause,resume,clearSelection,resize,spin(){clearSelection();if(reduced.matches){targetYaw+=Math.PI*2;yaw=targetYaw;}else spinEnd={from:targetYaw,start:performance.now(),duration:3800};},reset(){clearSelection();spinEnd=null;targetYaw=yaw=-.35;targetPitch=pitch=.07;release();pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);anchor.copy(attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();}};
+  return {select(i){active=Number.isInteger(i)&&i>=0&&i<frames.length?i:-1;container.dataset.activePane=active<0?'':String(active);},preview,pause,resume,clearSelection,resize,spin(){clearSelection();if(reduced.matches){targetYaw+=Math.PI*2;yaw=targetYaw;}else spinEnd={from:targetYaw,start:performance.now(),duration:3800};},reset(){clearSelection();spinEnd=null;targetYaw=yaw=-.35;targetPitch=pitch=.07;release();pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);inversePivot.copy(pivot.matrixWorld).invert();physics.reset();film.updateGeometry();}};
 }

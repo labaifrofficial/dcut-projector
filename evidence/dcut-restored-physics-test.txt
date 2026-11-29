@@ -1,0 +1,20 @@
+
+> dcut-camera-studio@0.1.0 check:film
+> node scripts/check_film_surface.mjs
+
+{"passed":true,"sharedBorderSamples":144,"maxSeamGap":0,"minTriangleArea":0.000577315936601131,"stressSteps":1200}
+{"worldSpaceMotion":true,"peakLag":3.1178818459845745,"idleDriftAfterRotation":0.01630083864284293,"passed":true}
+{"fullTurnRecovery":true,"reverseTurnRecovery":true,"passed":true}
+
+> dcut-camera-studio@0.1.0 check:physics
+> node scripts/check_physics.mjs
+
+{
+  "particles": 343,
+  "constraints": 1780,
+  "idleDrift": 0.0010703991790253723,
+  "defaultImpulseDisplacement": 0.03678878203046395,
+  "residualAfterSettling": 0.00853848100884267,
+  "frameDifference": 0,
+  "passed": true
+}

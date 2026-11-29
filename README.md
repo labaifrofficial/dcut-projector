@@ -6,10 +6,10 @@ Collaborative design prototype, prepared for GitHub and Vercel. Blender 5.3.0 (A
 
 - Live demo: https://dcut-projector.vercel.app/
 - Public GitHub source: https://github.com/labaifrofficial/dcut-projector
-- Vercel dashboard: https://vercel.com/honeybun-hank/quick-basin-m1jxdwm
+- Vercel dashboard: https://vercel.com/honeybun-hank/rushing-ridge-xz21puy
 - Invite a collaborator: https://github.com/labaifrofficial/dcut-projector/settings/access
 
-The current Vercel project is quick-basin-m1jxdwm in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
+The current Vercel project is rushing-ridge-xz21puy in Honeybun Hank. The earlier dcut-projector project is retained for rollback. The public dcut-projector.vercel.app domain now serves this full-screen release. Releases are uploaded directly and claimed permanently into the workspace. Automatic GitHub deployment is not connected: the browser's GitHub sign-in is a different account from the repository owner. Connect the `labaifrofficial/dcut-projector` repository in Vercel Git settings later to enable that workflow. Pushing GitHub changes alone does not currently update the live site.
 
 ## Open and run
 
@@ -62,7 +62,7 @@ The current viewer uses a complete traditional projector built in `src/projector
 
 The original camera `.blend` and GLB remain intact as earlier artwork, but the current scene does not load that camera. Edit `src/projector.js` to change the projector body and `src/reel.js` to change its reels. Blender → GLB remains an option for replacing it with a finished custom model later; the historical export instructions below describe the original camera, not a live source for this reel.
 
-`src/ribbon-physics.js` simulates the hanging film with 343 particles, stretch/shear/bend constraints, gravity, and strong damping at fixed 120 Hz steps. There is **no wind or other ambient forcing**, and the Wind/Wave controls have been removed. The film rests at idle. Direct pulls are limited to 0.18 units and cannot grab the upper attachment region. Rotation is capped at 1.2 radians/second. The cloth is solved in projector coordinates, so rotating the viewer carries the entire pinned film together. Full cloth self-collision is not implemented.
+`src/ribbon-physics.js` simulates the hanging film with 343 particles, stretch/shear/bend constraints, gravity, and strong damping at fixed 120 Hz steps. There is **no wind or other ambient forcing**, and the Wind/Wave controls have been removed. The film rests at idle. Direct pulls use the original 0.4-unit range. The first two solver rows remain pinned, with the rest free to bend. The cloth is solved in world coordinates, so it retains momentum while the projector turns. Anchor movement is stepped at 120 Hz with a 4-radian/second input limit. A contact plane below the housing prevents free particles entering the mechanism and removes stored penetration impulses. Full cloth self-collision is not implemented.
 
 Drag the projector/background to rotate. A small film pull produces restrained movement. Four permanent word-only links navigate to Who’s DCUT, Music Videos, Gallery and What’s Next. Reset/Spin controls, the drag hint and top-right descriptive text were removed at the user’s request.
 
@@ -116,6 +116,8 @@ Shared geometry lives in src/film-layout.js. The ribbon is 2.8 units wide, cente
 
 ## Continuous film and selection emphasis
 
-Photos and the surrounding strip now share one tessellated surface with material regions rather than overlapping meshes. Shared boundary samples eliminate the gaps caused by separately tessellated photo overlays. Turning the viewer transforms the projector and film together, while restrained lower-film pulls still use the existing cloth solver. `npm run check:film` stress-tests full surface coverage, shared border continuity, pinned anchors and noncollapsed triangles under repeated bounded grabs. `npm run check:physics` checks the underlying solver.
+Photos and the surrounding strip now share one tessellated surface with material regions rather than overlapping meshes. Shared boundary samples eliminate the gaps caused by separately tessellated photo overlays. Turning the projector moves the pins through world space; the sheet remains independent and flexible. The continuous surface is retained to prevent seams without rigidly parenting the cloth to the viewer. `npm run check:film` stress-tests full surface coverage, shared border continuity, pinned anchors and noncollapsed triangles under repeated bounded grabs, plus independent motion and recovery after full/reverse turns. `npm run check:physics` checks the underlying solver.
 
 Hovering or focusing a frame link synchronizes its orange text/reel effect with a 5.5% ease-in photo zoom inside that same pane. The texture returns smoothly on deselection; reduced-motion preferences skip the tween.
+
+Photo and strip materials now render a plain grey backside using the same shader rule across every material region. Front photographs, the 5.5% selection zoom and the existing orange text/reel effects remain.
