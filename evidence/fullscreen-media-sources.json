@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Fenix Darko - FAKE HANDSHAKES [Official Music Video]",
+    "artist": "Fenix Darko",
+    "source": "https://www.youtube.com/watch?v=hlW2UoKcR9I",
+    "preview": "/videos/fake-handshakes-loop.mp4",
+    "segmentStart": 20,
+    "segmentEnd": 30,
+    "width": 512,
+    "height": 288,
+    "duration": 10.0,
+    "audio": false
+  },
+  {
+    "title": "Fenix Darko - wake up [Official Music Video]",
+    "artist": "Fenix Darko",
+    "source": "https://www.youtube.com/watch?v=WNAHiH22ihs",
+    "preview": "/videos/wake-up-loop.mp4",
+    "segmentStart": 20,
+    "segmentEnd": 30,
+    "width": 512,
+    "height": 288,
+    "duration": 10.0,
+    "audio": false
+  },
+  {
+    "title": "Fenix Darko - main topic [Official Music Video]",
+    "artist": "Fenix Darko",
+    "source": "https://www.youtube.com/watch?v=dSOWo_5rZ1Y",
+    "preview": "/videos/main-topic-loop.mp4",
+    "segmentStart": 20,
+    "segmentEnd": 30,
+    "width": 512,
+    "height": 288,
+    "duration": 10.0,
+    "audio": false
+  },
+  {
+    "title": "Fenix Darko - Nostalgia [Official Music Video]",
+    "artist": "Fenix Darko",
+    "source": "https://www.youtube.com/watch?v=NnODJ85jeOo",
+    "preview": "/videos/nostalgia-loop.mp4",
+    "segmentStart": 20,
+    "segmentEnd": 30,
+    "width": 512,
+    "height": 288,
+    "duration": 10.083333,
+    "audio": false
+  }
+]

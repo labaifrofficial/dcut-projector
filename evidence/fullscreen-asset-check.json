@@ -1,0 +1,32 @@
+{
+  "glbVersion": 2,
+  "bytes": 2443924,
+  "meshes": 185,
+  "triangles": 49996,
+  "frames": [
+    {
+      "name": "VideoFrame_01",
+      "project": "fake-handshakes",
+      "uv": true,
+      "media": true
+    },
+    {
+      "name": "VideoFrame_02",
+      "project": "wake-up",
+      "uv": true,
+      "media": true
+    },
+    {
+      "name": "VideoFrame_03",
+      "project": "main-topic",
+      "uv": true,
+      "media": true
+    },
+    {
+      "name": "VideoFrame_04",
+      "project": "nostalgia",
+      "uv": true,
+      "media": true
+    }
+  ]
+}

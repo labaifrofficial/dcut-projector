@@ -40,11 +40,19 @@ Blender creates geometry and materials. The website creates video textures, poin
 - Original camera export retained in `public/models/dcut-camera.glb` (approximately 2.3 MB); not loaded by the current projector viewer.
 - Four independently named, UV-mapped screen meshes: `VideoFrame_01` to `VideoFrame_04`. The current projector viewer generates its own deforming screens at runtime.
 - Unlimited horizontal drag rotation; limited vertical tilt; a full-turn spin button; reset view.
-- Muted, looping MP4 previews on hover or project-link focus. Only one preview plays at a time. Moving away, changing pages, or hiding the tab pauses previews. Playback failure retains the poster and a project link.
-- Touch: first tap previews a film frame; second tap opens its project. Ordinary project links remain available without hover.
+- Four muted MP4 preview loops play continuously while the film room is visible. Hovering opens navigation; it does not control playback. Leaving the scene or hiding the tab pauses loops, and returning resumes them.
+- Touch: tap a frame to open its game menu, then choose an option. Numbered frame controls also support keyboard focus, arrow keys, and Escape.
 - Project detail, Work, Studio, and Contact routes using hash URLs, so static hosting does not require route rewrites.
-- Native video controls on project pages, keyboard links, visible focus, responsive layout, and reduced-motion handling for floating/spinning effects.
-- Four locally generated abstract motion studies, not client footage. No third-party music or imagery is included. `scripts/make_samples.py` regenerates these with ffmpeg.
+- YouTube full-video players on project pages, keyboard links, visible focus, responsive layout, and reduced-motion handling for the spin control.
+- Four short loops from the YouTube videos provided for this revision: Fenix Darko — Fake Handshakes, Wake Up, Main Topic, and Nostalgia. Source links and clip timing are in evidence/fullscreen-media-sources.json. The earlier synthetic sample files remain as archived assets.
+
+## Full-screen film room
+
+The entire home page is the 3D space: no surrounding header, hero, project grid, or footer. A small brand mark and in-scene controls remain. The large blue game-menu typography follows the provided visual reference. Hover/tap a pane to reveal WATCH VIDEO / VIDEOS / ABOUT / CONTACT; menus follow the selected pane on desktop and use a persistent overlay on small screens. The first pane click cannot accidentally activate a link which has just appeared underneath the pointer.
+
+All four supplied-video previews loop continuously and independently, including while a menu is open or the projector rotates. Playback pauses only when the scene/tab is hidden. If a browser blocks muted autoplay, the Play previews control provides a user-gesture retry. Full-length films play in YouTube's native embed, with direct source links as a fallback.
+
+The preview loops use the 20–30 second section of each supplied video, encoded as lightweight MP4 rather than GIF to keep four simultaneous panes efficient. The approved simulation and deformation sources are unchanged, verified by the saved SHA-256 checks.
 
 ## Traditional projector and calm physics
 
@@ -54,7 +62,7 @@ The original camera `.blend` and GLB remain intact as earlier artwork, but the c
 
 `src/ribbon-physics.js` simulates the hanging film with 343 particles, stretch/shear/bend constraints, gravity, and strong damping at fixed 120 Hz steps. There is **no wind or other ambient forcing**, and the Wind/Wave controls have been removed. The film rests at idle. Direct pulls are limited to 0.4 world units, rotation is slower, and motion settles promptly. Approximate reel collision is included; full cloth self-collision is not.
 
-Drag the projector/background to rotate. A small film pull produces restrained movement. Click a frame without dragging to open a project; touch keeps first-tap preview/second-tap navigation. Reset restores the pose, and Spin gives one slow full turn. Reduced-motion preferences skip the animated spin.
+Drag the projector/background to rotate. A small film pull produces restrained movement. Hover or tap a frame to open the menu. Choose WATCH VIDEO to open that film, or VIDEOS / ABOUT / CONTACT for navigation. Reset restores the pose, and Spin gives one slow full turn. Reduced-motion preferences skip the animated spin.
 
 `src/film.js` generates subdivided film/video surfaces from the same particles. Previews deform with the ribbon; raycasting follows the updated geometry. Video and project data remain in `src/projects.js`.
 
@@ -64,9 +72,9 @@ Run `node scripts/check_physics.mjs` for pin stability, negligible idle drift, r
 
 Edit `src/projects.js` with client-approved titles, descriptions, video URLs, poster URLs, and contact address. Put local MP4s/JPGs under `public/videos/`. Maintain the four item order to match the named meshes, or extend both the model and project list together.
 
-Use H.264 MP4 (yuv420p), muted short 720p loops for hover previews, with `faststart`. Use separate high-quality full videos for project pages when needed; update the detail-page source separately in that case. Remote video hosting must permit cross-origin access; set `video.crossOrigin='anonymous'` before setting its source and configure the media server's CORS headers. YouTube/Vimeo page URLs cannot be used as Three.js video textures.
+Use H.264 MP4 (yuv420p), muted short loops, with `faststart`. Current clips are 512 x 288, 24 fps, approximately 10 seconds each, without audio. Full-video pages use the YouTube IDs in src/projects.js; these pages keep the original player controls and source links. Remote video hosting must permit cross-origin access; set `video.crossOrigin='anonymous'` before setting its source and configure the media server's CORS headers. YouTube/Vimeo page URLs cannot be used as Three.js video textures.
 
-Contact is intentionally unconnected until a real address is supplied. Studio copy explicitly marks the design concept. Replace those before client launch.
+Contact is intentionally unconnected until a real address is supplied. Replace the contact copy before client launch.
 
 ## Original Blender camera editing and export
 

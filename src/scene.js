@@ -4,7 +4,7 @@ import {createFilm} from './film.js';
 import {createFilmLeader} from './reel.js';
 import {createProjector} from './projector.js';
 
-export async function createScene(container, projects){
+export async function createScene(container, projects, callbacks={}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,.85));renderer.setClearColor(0x000000,0);
@@ -33,34 +33,42 @@ export async function createScene(container, projects){
       collisionPoint.applyMatrix4(pivot.matrixWorld).toArray(p,i);
     }
   }
+  let active=-1;
+  const notice=document.querySelector('#playback-notice');
   const records=projects.map((p,i)=>{
-    const texture=new THREE.TextureLoader().load(p.poster);texture.colorSpace=THREE.SRGBColorSpace;texture.flipY=true;
-    frames[i].material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+    const poster=new THREE.TextureLoader().load(p.poster);poster.colorSpace=THREE.SRGBColorSpace;
+    frames[i].material=new THREE.MeshBasicMaterial({map:poster,side:THREE.DoubleSide});
     frames[i].userData.project=i;
-    return {poster:texture,video:null,texture:null,failed:false};
+    const video=document.createElement('video');video.muted=true;video.defaultMuted=true;
+    video.setAttribute('muted','');video.loop=true;video.autoplay=true;video.playsInline=true;video.preload='auto';
+    video.hidden=true;video.dataset.preview=String(i);video.src=p.video;container.append(video);
+    const texture=new THREE.VideoTexture(video);texture.colorSpace=THREE.SRGBColorSpace;
+    const record={video,texture,poster,failed:false};
+    video.addEventListener('error',()=>{record.failed=true;frames[i].material.map=poster;frames[i].material.needsUpdate=true;});
+    video.addEventListener('playing',()=>{frames[i].material.map=texture;frames[i].material.needsUpdate=true;});
+    return record;
   });
-  const label=document.querySelector('#hover-label');let active=-1,playSequence=0;
-  function pause(){
-    playSequence++;
-    records.forEach((r,i)=>{r.video?.pause();frames[i].material.map=r.poster;frames[i].material.needsUpdate=true;});
-    active=-1;label.hidden=true;
+  function pause(){records.forEach(r=>r.video.pause());}
+  async function resume(){
+    if(document.hidden||container.closest('[hidden]'))return;
+    const result=await Promise.allSettled(records.map(async r=>{
+      if(r.failed)throw new Error('Preview unavailable');
+      await r.video.play();
+      if(document.hidden||container.closest('[hidden]'))r.video.pause();
+    }));
+    notice.hidden=!result.some(r=>r.status==='rejected');
   }
-  function preview(i){
-    if(i===active)return;
-    pause();active=i;
-    label.textContent=`${projects[i].title} · Sample study`;label.hidden=false;
-    const r=records[i];if(r.failed){label.textContent+=' · Preview unavailable';return;}
-    if(!r.video){
-      const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';v.src=projects[i].video;
-      v.hidden=true;v.dataset.preview=String(i);container.append(v);
-      r.video=v;r.texture=new THREE.VideoTexture(v);r.texture.colorSpace=THREE.SRGBColorSpace;r.texture.flipY=true;
-      v.addEventListener('error',()=>{r.failed=true;if(active===i){frames[i].material.map=r.poster;label.textContent=`${projects[i].title} · Open to view`;} });
-    }
-    const seq=++playSequence;
-    r.video.play().then(()=>{
-      if(seq!==playSequence||active!==i){if(active!==i)r.video.pause();return;}
-      frames[i].material.map=r.texture;frames[i].material.needsUpdate=true;
-    }).catch(()=>{if(active===i)label.textContent=`${projects[i].title} · Tap to open`;});
+  function clearSelection(){active=-1;container.dataset.activePane='';}
+  function preview(i,activation){
+    if(i<0||i>=frames.length)return;
+    active=i;container.dataset.activePane=String(i);callbacks.onSelect?.(i,activation);
+  }
+  const projected=new THREE.Vector3();
+  function frameLayout(frame){
+    const p=frame.geometry.attributes.position;
+    const ids=[0,8,108,116],x=[],y=[];
+    for(const i of ids){projected.fromBufferAttribute(p,i).project(camera);x.push((projected.x+1)*container.clientWidth/2);y.push((1-projected.y)*container.clientHeight/2);}
+    return {cx:(Math.min(...x)+Math.max(...x))/2,cy:(Math.min(...y)+Math.max(...y))/2,right:Math.max(...x),left:Math.min(...x),top:Math.min(...y),bottom:Math.max(...y)};
   }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
   const grabPlane=new THREE.Plane(),grabPoint=new THREE.Vector3(),grabOffset=new THREE.Vector3();
@@ -75,6 +83,7 @@ export async function createScene(container, projects){
   }
   container.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
+    resume();
     const hit=pick(e);
     down={x:e.clientX,y:e.clientY,yaw:targetYaw,pitch:targetPitch,hit};moved=false;dragging=true;spinEnd=null;
     if(hit){
@@ -92,7 +101,7 @@ export async function createScene(container, projects){
     if(down){
       const dx=e.clientX-down.x,dy=e.clientY-down.y;
       if(Math.hypot(dx,dy)>7||moved){
-        moved=true;pause();
+        if(!moved){moved=true;clearSelection();callbacks.onMotionStart?.();}
         if(down.grabIndex!==undefined){
           cast(e);
           if(ray.ray.intersectPlane(grabPlane,grabPoint)){
@@ -112,21 +121,19 @@ export async function createScene(container, projects){
     if(e.pointerType==='touch')return;
     const hit=pick(e),i=hit?.object.userData.project;
     container.style.cursor=i===undefined?'grab':'pointer';
-    if(i===undefined){if(active!==-1)pause();}else preview(i);
+    if(i===undefined)callbacks.onLeave?.();else preview(i,{hover:true,x:e.clientX,y:e.clientY});
   });
   function release(){grab=null;down=null;dragging=false;container.style.cursor='grab';}
   container.addEventListener('pointerup',e=>{
     if(!down)return;
-    if(!moved){const i=pick(e)?.object.userData.project;if(i!==undefined){
-      if(e.pointerType==='touch'&&active!==i){preview(i);label.textContent=`${projects[i].title} · Tap again to open`;}
-      else location.hash=`/work/${projects[i].slug}`;
-    }}release();
+    if(!moved){const i=pick(e)?.object.userData.project;if(i!==undefined)preview(i,{hover:false});}
+    release();
   });
-  container.addEventListener('pointercancel',()=>{release();pause();});
+  container.addEventListener('pointercancel',()=>{release();callbacks.onLeave?.();});
   container.addEventListener('lostpointercapture',release);
-  container.addEventListener('pointerleave',()=>{if(!dragging)pause();});
-  window.addEventListener('keydown',e=>{if(e.key==='Escape'){release();pause();}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){release();pause();}});
+  container.addEventListener('pointerleave',()=>{if(!dragging)callbacks.onLeave?.();});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'){release();clearSelection();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){release();pause();}else resume();});
   function resize(){
     const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;
     renderer.setSize(w,h);camera.aspect=w/h;
@@ -149,10 +156,11 @@ export async function createScene(container, projects){
       simulationTime+=fixedStep;physics.step(fixedStep,simulationTime,{grab,collide});accumulator-=fixedStep;
     }
     film.updateGeometry();renderer.render(scene,camera);
+    if(active>=0)callbacks.onLayout?.(frameLayout(frames[active]));
     // Read-only diagnostics for checking the live simulation without a test hook.
     container.dataset.filmTip=Array.from(physics.positions.slice(-3),n=>n.toFixed(3)).join(',');
     container.dataset.filmHeld=String(Boolean(grab));
   });
   document.querySelector('#loading').hidden=true;
-  return {preview,pause,resize,spin(){pause();if(reduced.matches){targetYaw+=Math.PI*2;yaw=targetYaw;}else spinEnd={from:targetYaw,start:performance.now(),duration:3800};},reset(){pause();spinEnd=null;targetYaw=yaw=-.35;targetPitch=pitch=.07;release();pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();}};
+  return {preview,pause,resume,clearSelection,resize,spin(){clearSelection();if(reduced.matches){targetYaw+=Math.PI*2;yaw=targetYaw;}else spinEnd={from:targetYaw,start:performance.now(),duration:3800};},reset(){clearSelection();spinEnd=null;targetYaw=yaw=-.35;targetPitch=pitch=.07;release();pivot.rotation.set(.07,-.35,0);pivot.updateMatrixWorld(true);anchor.multiplyMatrices(pivot.matrixWorld,attachment);physics.setAnchorTransform(anchor.elements);physics.reset();film.updateGeometry();}};
 }
