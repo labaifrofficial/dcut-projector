@@ -1,4 +1,5 @@
 import './style.css';
+import {mountScreening} from './screening.js';
 import {projects,panes,gallery,contactEmail} from './projects.js';
 
 const app=document.querySelector('#app');
@@ -35,14 +36,18 @@ frameLinks.forEach((a,i)=>{
   a.addEventListener('pointerenter',()=>selectFrame(i));a.addEventListener('focus',()=>selectFrame(i));
   a.addEventListener('pointerleave',()=>selectFrame(-1));a.addEventListener('blur',()=>selectFrame(-1));
 });
+let cleanupScreening;
 function route(){
+  cleanupScreening?.();cleanupScreening=undefined;
   const path=location.hash.slice(1)||'/';home.hidden=path!=='/';page.hidden=path==='/';
   selectFrame(-1);document.body.classList.toggle('viewing-page',path!=='/');
   if(path==='/'){document.title='DCUT — Filmer & Videographer';page.innerHTML='';sceneApi?.resize();return;}
+  if(path==='/concepts/cinema'){document.title='Screening Room — DCUT';cleanupScreening=mountScreening(page);return;}
+  if(path==='/concepts'){page.innerHTML='<div class="page-nav"><a class="page-logo" href="#/">DCUT®</a><a href="#/work">ALL MUSIC VIDEOS</a></div><h1>SCREENING LAB.</h1><a class="text-link" href="#/concepts/cinema">C.1 — SCREENING ROOM</a>';page.focus();page.scrollTop=0;return;}
   const p=projects.find(p=>path===`/work/${p.slug}`);
   const shell=`<div class="page-nav"><a class="page-logo" href="#/">DCUT®</a><a href="#/">BACK TO THE FILM ROOM</a></div>`;
   if(p)page.innerHTML=shell+`<div class="page-kicker">DCUT / MUSIC VIDEOS</div><h1>${p.title}</h1><div class="video-player"><iframe src="https://www.youtube-nocookie.com/embed/${p.youtubeId}?autoplay=1&rel=0&playsinline=1" title="${p.title} — ${p.artist}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="video-meta"><span>Featuring ${p.artist}</span><a href="https://www.youtube.com/watch?v=${p.youtubeId}" target="_blank" rel="noopener noreferrer">WATCH ON YOUTUBE</a></div><a class="text-link" href="#/work">ALL MUSIC VIDEOS</a>`;
-  else if(path==='/work')page.innerHTML=shell+`<div class="page-kicker">DCUT / SELECTED WORK</div><h1>MUSIC VIDEOS.</h1><div class="work-grid">${projects.map(p=>`<a href="#/work/${p.slug}"><img src="${p.poster}" alt="${p.title} music video"/><div><h2>${p.title}</h2><span>Featuring ${p.artist}</span></div></a>`).join('')}</div>`;
+  else if(path==='/work')page.innerHTML=shell+`<div class="page-kicker">DCUT / SELECTED WORK</div><h1>MUSIC VIDEOS.</h1><a class="text-link" href="#/concepts">EXPLORE DESIGN CONCEPTS ↗</a><div class="work-grid">${projects.map(p=>`<a href="#/work/${p.slug}"><img src="${p.poster}" alt="${p.title} music video"/><div><h2>${p.title}</h2><span>Featuring ${p.artist}</span></div></a>`).join('')}</div>`;
   else if(path==='/studio')page.innerHTML=shell+`<div class="page-kicker">THE PERSON BEHIND THE LENS</div><h1>WHO’S DCUT?</h1><p class="page-copy">DCUT is a filmer and videographer. This is his space for the people, performances, and stories he captures.</p><p class="page-copy">From the shoot to the final frame.</p><a class="text-link" href="#/work">EXPLORE THE WORK</a>`;
   else if(path==='/gallery')page.innerHTML=shell+`<div class="page-kicker">DCUT / IN FOCUS</div><h1>GALLERY.</h1><div class="portrait-grid">${gallery.map(p=>`<img src="${p.image}" alt="${p.alt}" loading="lazy"/>`).join('')}</div>`;
   else if(path==='/next'||path==='/contact')page.innerHTML=shell+`<div class="page-kicker">DCUT / THE NEXT FRAME</div><h1>WHAT’S NEXT?</h1><p class="page-copy">For upcoming work and collaborations, get in touch with DCUT.</p>${contactEmail?`<a class="text-link" href="mailto:${contactEmail}">${contactEmail}</a>`:'<p class="contact-note">Contact details coming soon.</p>'}<a class="text-link" href="#/work">EXPLORE THE WORK</a>`;
